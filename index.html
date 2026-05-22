@@ -22,6 +22,8 @@
       --accent: #007aff;
       --danger: #ff3b30;
       --radius: 10px;
+      --fs: 18px;
+      --fs-fee: 14px;
       --safe-t: env(safe-area-inset-top, 0px);
       --safe-b: env(safe-area-inset-bottom, 0px);
       --safe-l: env(safe-area-inset-left, 0px);
@@ -34,8 +36,8 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-      font-size: 13px;
-      line-height: 1.25;
+      font-size: var(--fs);
+      line-height: 1.3;
       -webkit-text-size-adjust: 100%;
       -webkit-tap-highlight-color: transparent;
     }
@@ -46,11 +48,26 @@
       height: 100dvh;
       max-width: 430px;
       margin: 0 auto;
-      padding: calc(6px + var(--safe-t)) calc(10px + var(--safe-r)) calc(6px + var(--safe-b)) calc(10px + var(--safe-l));
-      gap: 6px;
+      padding: calc(4px + var(--safe-t)) calc(8px + var(--safe-r)) calc(4px + var(--safe-b)) calc(8px + var(--safe-l));
+      gap: 5px;
     }
 
-    /* Segmented control */
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* ① 表示エリア */
+    .display-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
     .segmented {
       display: flex;
       background: rgba(118, 118, 128, 0.12);
@@ -62,207 +79,247 @@
       flex: 1;
       border: none;
       background: transparent;
-      padding: 5px 8px;
-      font-size: 12px;
+      padding: 6px 8px;
+      font-size: var(--fs);
       font-weight: 500;
       color: var(--text);
       border-radius: 7px;
       cursor: pointer;
-      transition: background 0.15s, box-shadow 0.15s;
     }
     .segmented button.active {
       background: var(--card);
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
 
-    /* Panels */
-    .panel {
-      background: var(--card);
-      border-radius: var(--radius);
-      overflow: hidden;
+    .target-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
       flex-shrink: 0;
     }
-
-    .display-area {
+    .target-row label {
+      font-size: var(--fs);
+      color: var(--label);
+      white-space: nowrap;
+    }
+    .target-row input[type="range"] {
       flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    .target-val {
+      font-size: var(--fs);
+      font-weight: 600;
+      min-width: 44px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
-    .display-scroll {
+    #view-simple {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    #view-simple .panel {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    #simple-cards {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #view-detail {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
+    #view-detail::-webkit-scrollbar { display: none; }
 
-    .display-scroll::-webkit-scrollbar { display: none; }
-
-    /* Target slider row */
-    .target-row {
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .target-row label {
-      font-size: 11px;
+    .detail-note {
+      font-size: var(--fs);
       color: var(--label);
-      white-space: nowrap;
-      min-width: 52px;
-    }
-    .target-row input[type="range"] {
-      flex: 1;
-      accent-color: var(--accent);
-      height: 20px;
-    }
-    .target-val {
-      font-size: 12px;
-      font-weight: 600;
-      min-width: 32px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
+      padding: 6px 12px;
+      flex-shrink: 0;
     }
 
-    /* Shipping cards - simple */
-    .ship-card {
-      padding: 7px 10px;
+    /* 配送・サイズカード */
+    .result-card {
       border-top: 0.5px solid var(--separator);
+      padding: 6px 12px 8px;
     }
-    .ship-card:first-child { border-top: none; }
-    .ship-name {
-      font-size: 11px;
+    .result-card:first-child { border-top: none; }
+
+    .card-title {
+      font-size: var(--fs);
       font-weight: 600;
-      color: var(--label);
       margin-bottom: 4px;
+      line-height: 1.2;
     }
-    .metrics-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 2px 10px;
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-    }
-    .metric { white-space: nowrap; }
-    .metric .lbl { color: var(--label); font-size: 10px; margin-right: 2px; }
-    .metric.negative { color: var(--danger); }
-    .prices-row {
-      margin-top: 3px;
-      font-size: 11px;
+    .card-title .fee {
+      font-size: var(--fs-fee);
+      font-weight: 500;
       color: var(--label);
+    }
+
+    .metric-lines {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 2px;
     }
-    .prices-row span strong {
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    /* Detail table */
-    .detail-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table.detail {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 10px;
+    .metric-line {
+      display: grid;
+      grid-template-columns: 5.5em 1fr;
+      align-items: baseline;
+      font-size: var(--fs);
       font-variant-numeric: tabular-nums;
+      min-height: 1.35em;
     }
-    table.detail th {
-      background: var(--bg);
+    .metric-label {
       color: var(--label);
-      font-weight: 600;
-      padding: 5px 4px;
-      text-align: center;
-      position: sticky;
-      top: 0;
-      z-index: 1;
     }
-    table.detail td {
-      padding: 4px 3px;
-      text-align: center;
-      border-top: 0.5px solid var(--separator);
+    .metric-value {
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    table.detail td.size { font-weight: 600; }
-    table.detail td.neg { color: var(--danger); }
-    table.detail td.na { color: var(--label); }
+    .metric-value.neg { color: var(--danger); }
+    .metric-value .dash { color: var(--label); }
 
-    /* Input area */
+    /* ② 入力エリア */
     .input-area { padding: 0; }
     .input-row {
       display: flex;
       align-items: center;
-      padding: 0 10px;
-      min-height: 40px;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px 8px 16px;
+      min-height: 48px;
       border-top: 0.5px solid var(--separator);
     }
     .input-row:first-child { border-top: none; }
-    .input-row label {
-      width: 72px;
-      font-size: 13px;
+
+    .input-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       flex-shrink: 0;
-    }
-    .input-row input[type="text"] {
-      flex: 1;
-      border: none;
-      background: transparent;
-      font-size: 16px;
-      text-align: right;
-      outline: none;
-      font-variant-numeric: tabular-nums;
       min-width: 0;
     }
-    .input-row input::placeholder { color: #c7c7cc; }
-    .adj-cost {
-      font-size: 11px;
+    .input-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .input-label {
+      font-size: var(--fs);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .accounting {
+      font-size: var(--fs);
       color: var(--accent);
       white-space: nowrap;
-      margin-left: 6px;
       flex-shrink: 0;
       font-variant-numeric: tabular-nums;
     }
-    .adj-cost:empty { display: none; }
-
-    .reset-row {
-      display: flex;
-      gap: 6px;
-      padding: 8px 10px;
-      border-top: 0.5px solid var(--separator);
-    }
-    .reset-row button {
-      flex: 1;
-      padding: 6px 4px;
-      font-size: 11px;
+    .input-row input[type="text"] {
+      width: 96px;
+      min-width: 96px;
       border: none;
-      border-radius: 7px;
+      background: rgba(118, 118, 128, 0.08);
+      border-radius: 6px;
+      font-size: var(--fs);
+      text-align: right;
+      padding: 4px 8px;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .input-row input::placeholder { color: #c7c7cc; }
+    .yen-unit {
+      font-size: var(--fs);
+      flex-shrink: 0;
+    }
+    .reset-x {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
       background: rgba(118, 118, 128, 0.12);
       color: var(--accent);
-      font-weight: 500;
+      font-size: 22px;
+      line-height: 1;
       cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
     }
-    .reset-row button:active { opacity: 0.6; }
+    .reset-x:active { opacity: 0.5; }
 
-    /* Function area */
+    /* ③ 機能エリア */
     .func-area { padding: 0; }
+    .func-row {
+      padding: 8px 12px;
+      border-top: 0.5px solid var(--separator);
+      font-size: var(--fs);
+    }
+    .func-row:first-child { border-top: none; }
+
     .switch-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 12px;
-      min-height: 42px;
-      border-top: 0.5px solid var(--separator);
+      gap: 8px;
+      min-height: 40px;
     }
-    .switch-row:first-child { border-top: none; }
-    .switch-row span { font-size: 13px; }
+    .switch-row > span { flex: 1; }
+
+    .discount-block .discount-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .discount-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .discount-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+    .discount-slider-row input[type="range"]:disabled {
+      opacity: 0.35;
+    }
+    .discount-pct {
+      font-weight: 600;
+      min-width: 44px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
 
     .toggle {
       position: relative;
-      width: 46px;
-      height: 28px;
+      width: 51px;
+      height: 31px;
       flex-shrink: 0;
     }
     .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
@@ -270,8 +327,7 @@
       position: absolute;
       inset: 0;
       background: rgba(120, 120, 128, 0.16);
-      border-radius: 14px;
-      transition: background 0.2s;
+      border-radius: 16px;
       cursor: pointer;
     }
     .toggle input:checked + .track { background: #34c759; }
@@ -279,91 +335,96 @@
       position: absolute;
       top: 2px;
       left: 2px;
-      width: 24px;
-      height: 24px;
+      width: 27px;
+      height: 27px;
       background: #fff;
       border-radius: 50%;
       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
       transition: transform 0.2s;
       pointer-events: none;
     }
-    .toggle input:checked ~ .thumb { transform: translateX(18px); }
+    .toggle input:checked ~ .thumb { transform: translateX(20px); }
 
     .hidden { display: none !important; }
-    .dash { color: var(--label); }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- ① 表示エリア -->
     <section class="display-area">
       <div class="segmented" role="tablist">
         <button type="button" class="active" data-view="simple" role="tab" aria-selected="true">簡易</button>
         <button type="button" data-view="detail" role="tab" aria-selected="false">詳細</button>
       </div>
 
-      <div class="display-scroll">
-        <div id="view-simple">
-          <div class="panel">
-            <div class="target-row">
-              <label for="target-slider">目標利益率</label>
-              <input type="range" id="target-slider" min="1" max="99" value="20" step="1">
-              <span class="target-val" id="target-label">20%</span>
-            </div>
-            <div id="simple-cards"></div>
-          </div>
-        </div>
+      <div class="panel target-row">
+        <label for="target-slider">目標利益率</label>
+        <input type="range" id="target-slider" min="1" max="99" value="20" step="1">
+        <span class="target-val" id="target-label">20%</span>
+      </div>
 
-        <div id="view-detail" class="hidden">
-          <div class="panel detail-wrap">
-            <table class="detail" id="detail-table">
-              <thead>
-                <tr>
-                  <th>サイズ</th>
-                  <th>重量</th>
-                  <th>ヤマト</th>
-                  <th>郵便局</th>
-                </tr>
-              </thead>
-              <tbody id="detail-body"></tbody>
-            </table>
-          </div>
+      <div id="view-simple">
+        <div class="panel">
+          <div id="simple-cards"></div>
         </div>
+      </div>
+
+      <div id="view-detail" class="hidden">
+        <p class="detail-note panel">ゆうパックは　～25kg</p>
+        <div class="panel" id="detail-cards"></div>
       </div>
     </section>
 
-    <!-- ② 入力エリア -->
     <section class="panel input-area">
       <div class="input-row">
-        <label for="sell-input">販売価格</label>
-        <input type="text" id="sell-input" inputmode="numeric" pattern="[0-9]*" placeholder="円" autocomplete="off">
+        <div class="input-left">
+          <span class="input-label">仕入れ値</span>
+          <span class="accounting" id="accounting-display">会計 - 円</span>
+        </div>
+        <div class="input-right">
+          <input type="text" id="cost-input" inputmode="numeric" pattern="[0-9]*" placeholder="" autocomplete="off" aria-label="仕入れ値">
+          <span class="yen-unit">円</span>
+          <button type="button" class="reset-x" id="reset-cost" aria-label="仕入れ値をクリア">×</button>
+        </div>
       </div>
       <div class="input-row">
-        <label for="cost-input">仕入れ値</label>
-        <input type="text" id="cost-input" inputmode="numeric" pattern="[0-9]*" placeholder="円" autocomplete="off">
-        <span class="adj-cost" id="adj-cost"></span>
-      </div>
-      <div class="reset-row">
-        <button type="button" id="reset-sell">販売リセット</button>
-        <button type="button" id="reset-cost">仕入リセット</button>
-        <button type="button" id="reset-all">全リセット</button>
+        <div class="input-left">
+          <span class="input-label">販売価格</span>
+        </div>
+        <div class="input-right">
+          <input type="text" id="sell-input" inputmode="numeric" pattern="[0-9]*" placeholder="" autocomplete="off" aria-label="販売価格">
+          <span class="yen-unit">円</span>
+          <button type="button" class="reset-x" id="reset-sell" aria-label="販売価格をクリア">×</button>
+        </div>
       </div>
     </section>
 
-    <!-- ③ 機能エリア -->
     <section class="panel func-area">
-      <div class="switch-row">
-        <span>仕入れ値50%OFF</span>
+      <div class="func-row discount-block">
+        <div class="discount-head">
+          <span>仕入れ値割引</span>
+          <label class="toggle">
+            <input type="checkbox" id="sw-discount">
+            <span class="track"></span>
+            <span class="thumb"></span>
+          </label>
+        </div>
+        <div class="discount-slider-row">
+          <input type="range" id="discount-slider" min="0" max="99" value="50" step="1" disabled>
+          <span class="discount-pct" id="discount-label">50%</span>
+        </div>
+      </div>
+      <div class="func-row switch-row">
+        <span>ブックチケット</span>
         <label class="toggle">
-          <input type="checkbox" id="sw-50off">
+          <input type="checkbox" id="sw-book">
           <span class="track"></span>
           <span class="thumb"></span>
         </label>
       </div>
-      <div class="switch-row">
-        <span>ブックチケット</span>
-        <label class="toggle">
-          <input type="checkbox" id="sw-book">
+      <div class="func-row switch-row">
+        <span>仕入値　入力扱い 税込/税抜</span>
+        <label class="toggle" title="オフ=税抜（+10%）、オン=税込">
+          <input type="checkbox" id="sw-tax-inclusive">
           <span class="track"></span>
           <span class="thumb"></span>
         </label>
@@ -376,7 +437,6 @@
       { id: 'yupack-mini', name: 'ゆうパケットポストmini', fee: 180 },
       { id: 'nekopos', name: 'ネコポス', fee: 210 },
       { id: 'compact', name: '宅急便コンパクト・ゆうパケット＋', fee: 520 },
-      { id: 'size60', name: '60サイズ', fee: 750 },
     ];
 
     const DETAIL_ROWS = [
@@ -391,12 +451,23 @@
       { size: '200', weight: '30kg', yamato: 2500, post: null },
     ];
 
+    const METRIC_KEYS = ['profit', 'profitRate', 'recovery', 'breakEven', 'target'];
+    const METRIC_LABELS = {
+      profit: '利益',
+      profitRate: '利益率',
+      recovery: '回収率',
+      breakEven: '損益分岐',
+      target: '目標分岐',
+    };
+
     const state = {
       sell: null,
       cost: null,
       targetPct: 20,
-      sw50: false,
+      discountOn: false,
+      discountPct: 50,
       swBook: false,
+      taxInclusive: false,
     };
 
     const $ = (sel) => document.querySelector(sel);
@@ -408,223 +479,278 @@
     function getAdjustedCost(original) {
       if (original == null || original < 1) return null;
       let c = original;
-      if (state.sw50 && state.swBook) c = Math.floor(original * 0.45);
-      else if (state.sw50) c = Math.floor(original * 0.5);
-      else if (state.swBook) c = Math.floor(original * 0.9);
+      if (!state.taxInclusive) {
+        c = Math.floor(c * 1.1);
+      }
+      if (state.discountOn) {
+        c = Math.floor(c * (1 - state.discountPct / 100));
+      }
+      if (state.swBook) {
+        c = Math.floor(c * 0.9);
+      }
       return c;
-    }
-
-    function isCostError(adj) {
-      return adj === 0;
     }
 
     function calcProfit(sell, shipFee, adjCost) {
       return sell - calcFee(sell) - shipFee - adjCost;
     }
 
-    function calcProfitRate(sell, shipFee, adjCost) {
+    function calcProfitRatePct(sell, shipFee, adjCost) {
       const p = calcProfit(sell, shipFee, adjCost);
       return Math.round((p / sell) * 100);
     }
 
-    function calcRecoveryRate(sell, shipFee, adjCost) {
+    function calcRecoveryRatePct(sell, shipFee, adjCost) {
       if (!adjCost) return null;
       const p = calcProfit(sell, shipFee, adjCost);
       return Math.round((p / adjCost) * 100);
     }
 
     function findBreakEven(shipFee, adjCost) {
-      if (adjCost == null || isCostError(adjCost)) return null;
-      for (let s = 1; s <= 500000; s++) {
-        if (calcProfit(s, shipFee, adjCost) > 0) return s;
+      if (adjCost == null) return null;
+      for (let s = 1; s <= 5000000; s++) {
+        if (calcProfit(s, shipFee, adjCost) >= 0) return s;
       }
       return null;
     }
 
     function findTargetPrice(shipFee, adjCost, targetPct) {
-      if (adjCost == null || isCostError(adjCost)) return null;
-      for (let s = 1; s <= 5000000; s++) {
-        if (calcProfitRate(s, shipFee, adjCost) >= targetPct) return s;
-      }
-      return null;
+      if (adjCost == null) return null;
+      const denom = 0.9 - targetPct / 100;
+      if (denom <= 0) return null;
+      return Math.ceil((shipFee + adjCost) / denom);
     }
 
-    function formatYen(n) {
-      if (n == null) return '';
-      return n.toLocaleString('ja-JP') + '円';
+    function formatNum(n) {
+      return n.toLocaleString('ja-JP');
     }
 
-    function formatPct(n) {
-      if (n == null) return '';
-      return n + '%';
+    function formatYenVal(n) {
+      return formatNum(n) + '円';
     }
 
-    function dash() {
-      return '<span class="dash">—</span>';
+    function dashHtml() {
+      return '<span class="dash">-</span>';
     }
 
-    function parsePositiveInt(str) {
-      const digits = str.replace(/[^0-9]/g, '');
-      if (!digits) return null;
-      const n = parseInt(digits, 10);
-      if (n < 1) return null;
-      return n;
+    function metricLineHtml(label) {
+      return `
+        <div class="metric-line">
+          <span class="metric-label">${label}</span>
+          <span class="metric-value" data-metric></span>
+        </div>`;
     }
 
-    function hasSwitchesOn() {
-      return state.sw50 || state.swBook;
+    function buildMetricLines() {
+      return METRIC_KEYS.map((k) => metricLineHtml(METRIC_LABELS[k])).join('');
+    }
+
+    function buildCard(id, titleHtml) {
+      return `
+        <article class="result-card" data-id="${id}">
+          <div class="card-title">${titleHtml}</div>
+          <div class="metric-lines">${buildMetricLines()}</div>
+        </article>`;
     }
 
     function buildSimpleCards() {
-      const container = $('#simple-cards');
-      container.innerHTML = MAIN_SHIPPING.map((s) => `
-        <article class="ship-card" data-ship="${s.id}">
-          <div class="ship-name">${s.name}（${s.fee}円）</div>
-          <div class="metrics-row" data-metrics></div>
-          <div class="prices-row" data-prices></div>
-        </article>
-      `).join('');
+      $('#simple-cards').innerHTML = MAIN_SHIPPING.map((s) =>
+        buildCard(s.id, `${s.name} <span class="fee">${formatNum(s.fee)}円</span>`)
+      ).join('');
     }
 
-    function buildDetailTable() {
-      const tbody = $('#detail-body');
-      tbody.innerHTML = DETAIL_ROWS.map((r) => `
-        <tr data-size="${r.size}">
-          <td class="size">${r.size}</td>
-          <td>${r.weight}</td>
-          <td data-yamato></td>
-          <td data-post></td>
-        </tr>
-      `).join('');
+    function detailTitle(row) {
+      const base = `${row.size}サイズ ${row.weight}`;
+      if (row.post == null || row.yamato === row.post) {
+        return base;
+      }
+      return `${base} 宅急便/ゆうパック`;
     }
 
-    function metricHtml(label, value, isPct) {
-      if (value === '' || value == null) return '';
-      const neg = isPct && typeof value === 'number' && value < 0;
-      const text = isPct ? formatPct(value) : formatYen(value);
-      return `<span class="metric${neg ? ' negative' : ''}"><span class="lbl">${label}</span>${text}</span>`;
+    function buildDetailCards() {
+      $('#detail-cards').innerHTML = DETAIL_ROWS.map((r) =>
+        buildCard('size-' + r.size, detailTitle(r))
+      ).join('');
+    }
+
+    function setMetricValue(el, text, isNegative) {
+      el.textContent = '';
+      el.innerHTML = text;
+      el.classList.toggle('neg', !!isNegative);
+    }
+
+    function placeholderYen() {
+      return dashHtml() + '円';
+    }
+
+    function placeholderPct() {
+      return dashHtml() + '%';
+    }
+
+    function formatSingleYen(n) {
+      if (n == null) return placeholderYen();
+      const neg = n < 0;
+      return (neg ? formatNum(n) : formatNum(n)) + '円';
+    }
+
+    function formatSinglePct(n) {
+      if (n == null) return placeholderPct();
+      return formatNum(n) + '%';
+    }
+
+    function formatDualYen(yVal, pVal) {
+      const left = yVal == null ? '-' : formatNum(yVal);
+      const right = pVal === 'na' ? '非対応' : (pVal == null ? '-' : formatNum(pVal));
+      return `${left} / ${right} 円`;
+    }
+
+    function formatDualPct(yVal, pVal) {
+      const left = yVal == null ? '-' : formatNum(yVal);
+      const right = pVal === 'na' ? '非対応' : (pVal == null ? '-' : formatNum(pVal));
+      return `${left} / ${right} %`;
+    }
+
+    function computeForFee(sell, shipFee, adjCost) {
+      const hasSell = sell != null;
+      const hasAdj = adjCost != null;
+
+      let profit = null;
+      let profitRate = null;
+      let recovery = null;
+
+      if (hasSell && hasAdj) {
+        profit = calcProfit(sell, shipFee, adjCost);
+        profitRate = calcProfitRatePct(sell, shipFee, adjCost);
+        recovery = adjCost > 0 ? calcRecoveryRatePct(sell, shipFee, adjCost) : null;
+      }
+
+      let breakEven = null;
+      let target = null;
+      if (hasAdj) {
+        breakEven = findBreakEven(shipFee, adjCost);
+        target = findTargetPrice(shipFee, adjCost, state.targetPct);
+      }
+
+      return { profit, profitRate, recovery, breakEven, target };
+    }
+
+    function isDualRow(row) {
+      return row.post != null && row.yamato !== row.post;
+    }
+
+    function updateCardMetrics(cardEl, sell, shipFeeOrRow, adjCost, isDetail) {
+      const lines = cardEl.querySelectorAll('.metric-line');
+      const getVal = (key) => lines[METRIC_KEYS.indexOf(key)].querySelector('.metric-value');
+
+      if (!isDetail) {
+        const fee = shipFeeOrRow;
+        const m = computeForFee(sell, fee, adjCost);
+
+        setMetricValue(getVal('profit'), m.profit != null ? formatSingleYen(m.profit) : placeholderYen(), m.profit < 0);
+        setMetricValue(getVal('profitRate'), m.profitRate != null ? formatSinglePct(m.profitRate) : placeholderPct(), m.profitRate < 0);
+        setMetricValue(getVal('recovery'), m.recovery != null ? formatSinglePct(m.recovery) : placeholderPct(), m.recovery < 0);
+        setMetricValue(getVal('breakEven'), m.breakEven != null ? formatSingleYen(m.breakEven) : placeholderYen(), false);
+        setMetricValue(getVal('target'), m.target != null ? formatSingleYen(m.target) : placeholderYen(), false);
+        return;
+      }
+
+      const row = shipFeeOrRow;
+      const dual = isDualRow(row);
+      const postNA = row.post == null;
+
+      if (dual || postNA) {
+        const y = computeForFee(sell, row.yamato, adjCost);
+        const pFee = postNA ? 'na' : row.post;
+        const p = postNA ? null : computeForFee(sell, row.post, adjCost);
+
+        const yProfit = y.profit;
+        const pProfit = postNA ? 'na' : p.profit;
+
+        setMetricValue(
+          getVal('profit'),
+          formatDualYen(yProfit, pProfit),
+          (typeof yProfit === 'number' && yProfit < 0) || (typeof pProfit === 'number' && pProfit < 0)
+        );
+        setMetricValue(
+          getVal('profitRate'),
+          formatDualPct(y.profitRate, postNA ? 'na' : p.profitRate),
+          (y.profitRate < 0) || (!postNA && p.profitRate < 0)
+        );
+        setMetricValue(
+          getVal('recovery'),
+          formatDualPct(y.recovery, postNA ? 'na' : p.recovery),
+          (y.recovery < 0) || (!postNA && p.recovery < 0)
+        );
+        setMetricValue(
+          getVal('breakEven'),
+          formatDualYen(y.breakEven, postNA ? 'na' : p.breakEven),
+          false
+        );
+        setMetricValue(
+          getVal('target'),
+          formatDualYen(y.target, postNA ? 'na' : p.target),
+          false
+        );
+      } else {
+        const m = computeForFee(sell, row.yamato, adjCost);
+        setMetricValue(getVal('profit'), m.profit != null ? formatSingleYen(m.profit) : placeholderYen(), m.profit < 0);
+        setMetricValue(getVal('profitRate'), m.profitRate != null ? formatSinglePct(m.profitRate) : placeholderPct(), m.profitRate < 0);
+        setMetricValue(getVal('recovery'), m.recovery != null ? formatSinglePct(m.recovery) : placeholderPct(), m.recovery < 0);
+        setMetricValue(getVal('breakEven'), m.breakEven != null ? formatSingleYen(m.breakEven) : placeholderYen(), false);
+        setMetricValue(getVal('target'), m.target != null ? formatSingleYen(m.target) : placeholderYen(), false);
+      }
+    }
+
+    function updateAccounting() {
+      const el = $('#accounting-display');
+      if (state.cost == null) {
+        el.textContent = '会計 - 円';
+        return;
+      }
+      const adj = getAdjustedCost(state.cost);
+      el.textContent = '会計 ' + (adj != null ? formatYenVal(adj) : '- 円');
     }
 
     function updateSimple() {
       const sell = state.sell;
-      const cost = state.cost;
-      const adj = cost != null ? getAdjustedCost(cost) : null;
-      const costErr = adj != null && isCostError(adj);
-      const hasSell = sell != null;
-      const hasCost = cost != null;
-      const showMetrics = hasSell && hasCost && !costErr;
-      const showPrices = hasCost && !costErr;
+      const adj = state.cost != null ? getAdjustedCost(state.cost) : null;
 
       MAIN_SHIPPING.forEach((s) => {
-        const card = document.querySelector(`[data-ship="${s.id}"]`);
-        const metricsEl = card.querySelector('[data-metrics]');
-        const pricesEl = card.querySelector('[data-prices]');
-
-        if (showMetrics) {
-          const p = calcProfit(sell, s.fee, adj);
-          const pr = calcProfitRate(sell, s.fee, adj);
-          const rr = calcRecoveryRate(sell, s.fee, adj);
-          metricsEl.innerHTML = [
-            metricHtml('利益', p, false),
-            metricHtml('利益率', pr, true),
-            metricHtml('回収率', rr, true),
-          ].join('');
-        } else {
-          metricsEl.innerHTML = '';
-        }
-
-        if (showPrices) {
-          const be = findBreakEven(s.fee, adj);
-          const tp = findTargetPrice(s.fee, adj, state.targetPct);
-          pricesEl.innerHTML = `
-            <span>損益分岐点 <strong>${be != null ? formatYen(be) : dash()}</strong></span>
-            <span>目標${state.targetPct}% <strong>${tp != null ? formatYen(tp) : dash()}</strong></span>
-          `;
-        } else if (hasCost && costErr) {
-          pricesEl.innerHTML = `
-            <span>損益分岐点 ${dash()}</span>
-            <span>目標${state.targetPct}% ${dash()}</span>
-          `;
-        } else {
-          pricesEl.innerHTML = '';
-        }
+        const card = document.querySelector(`#simple-cards [data-id="${s.id}"]`);
+        updateCardMetrics(card, sell, s.fee, adj, false);
       });
     }
 
     function updateDetail() {
       const sell = state.sell;
-      const cost = state.cost;
-      const adj = cost != null ? getAdjustedCost(cost) : null;
-      const costErr = adj != null && isCostError(adj);
-      const canCalc = sell != null && cost != null && !costErr;
+      const adj = state.cost != null ? getAdjustedCost(state.cost) : null;
 
       DETAIL_ROWS.forEach((row) => {
-        const tr = document.querySelector(`#detail-body tr[data-size="${row.size}"]`);
-        const yCell = tr.querySelector('[data-yamato]');
-        const pCell = tr.querySelector('[data-post]');
-
-        if (!canCalc) {
-          yCell.innerHTML = dash();
-          yCell.className = 'na';
-          pCell.innerHTML = row.post == null ? dash() : dash();
-          pCell.className = 'na';
-          return;
-        }
-
-        const yProfit = calcProfit(sell, row.yamato, adj);
-        yCell.textContent = formatYen(yProfit) + ` (${row.yamato}円)`;
-        yCell.className = yProfit < 0 ? 'neg' : '';
-
-        if (row.post == null) {
-          pCell.innerHTML = dash();
-          pCell.className = 'na';
-        } else {
-          const pProfit = calcProfit(sell, row.post, adj);
-          pCell.textContent = formatYen(pProfit) + ` (${row.post}円)`;
-          pCell.className = pProfit < 0 ? 'neg' : '';
-        }
+        const card = document.querySelector(`#detail-cards [data-id="size-${row.size}"]`);
+        updateCardMetrics(card, sell, row, adj, true);
       });
     }
 
-    function updateAdjCostDisplay() {
-      const el = $('#adj-cost');
-      const cost = state.cost;
-      if (cost == null || !hasSwitchesOn()) {
-        el.textContent = '';
-        return;
-      }
-      const adj = getAdjustedCost(cost);
-      if (isCostError(adj)) {
-        el.textContent = '適用 —';
-        return;
-      }
-      el.textContent = '適用 ' + formatYen(adj);
-    }
-
     function updateAll() {
-      updateAdjCostDisplay();
+      updateAccounting();
       updateSimple();
       updateDetail();
     }
 
     function bindInput(el, key) {
       el.addEventListener('input', () => {
-        const raw = el.value;
-        const digits = raw.replace(/[^0-9]/g, '');
-        if (raw !== digits) {
-          el.value = digits;
-        }
+        const digits = el.value.replace(/[^0-9]/g, '');
+        if (el.value !== digits) el.value = digits;
         if (!digits) {
           state[key] = null;
-          updateAll();
-          return;
-        }
-        const n = parseInt(digits, 10);
-        if (n < 1) {
-          el.value = '';
-          state[key] = null;
         } else {
-          state[key] = n;
+          const n = parseInt(digits, 10);
+          if (n < 1) {
+            el.value = '';
+            state[key] = null;
+          } else {
+            state[key] = n;
+          }
         }
         updateAll();
       });
@@ -651,7 +777,6 @@
         <text x="256" y="300" font-family="-apple-system,sans-serif" font-size="200" font-weight="600" fill="white" text-anchor="middle">計</text>
       </svg>`;
       const iconUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
-
       const manifest = {
         name: '計算',
         short_name: '計算',
@@ -660,20 +785,16 @@
         background_color: '#f2f2f7',
         theme_color: '#f2f2f7',
         start_url: '.',
-        icons: [
-          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
-        ],
+        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }],
       };
-
       const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      const url = URL.createObjectURL(blob);
-      $('#manifest-link').href = url;
+      $('#manifest-link').href = URL.createObjectURL(blob);
       $('#apple-icon').href = iconUrl;
     }
 
     function init() {
       buildSimpleCards();
-      buildDetailTable();
+      buildDetailCards();
       setupManifest();
       setupTabs();
 
@@ -683,15 +804,29 @@
       $('#target-slider').addEventListener('input', (e) => {
         state.targetPct = parseInt(e.target.value, 10);
         $('#target-label').textContent = state.targetPct + '%';
-        updateSimple();
-      });
-
-      $('#sw-50off').addEventListener('change', (e) => {
-        state.sw50 = e.target.checked;
         updateAll();
       });
+
+      const discountSlider = $('#discount-slider');
+      $('#sw-discount').addEventListener('change', (e) => {
+        state.discountOn = e.target.checked;
+        discountSlider.disabled = !state.discountOn;
+        updateAll();
+      });
+
+      discountSlider.addEventListener('input', (e) => {
+        state.discountPct = parseInt(e.target.value, 10);
+        $('#discount-label').textContent = state.discountPct + '%';
+        updateAll();
+      });
+
       $('#sw-book').addEventListener('change', (e) => {
         state.swBook = e.target.checked;
+        updateAll();
+      });
+
+      $('#sw-tax-inclusive').addEventListener('change', (e) => {
+        state.taxInclusive = e.target.checked;
         updateAll();
       });
 
@@ -702,13 +837,6 @@
       });
       $('#reset-cost').addEventListener('click', () => {
         $('#cost-input').value = '';
-        state.cost = null;
-        updateAll();
-      });
-      $('#reset-all').addEventListener('click', () => {
-        $('#sell-input').value = '';
-        $('#cost-input').value = '';
-        state.sell = null;
         state.cost = null;
         updateAll();
       });
